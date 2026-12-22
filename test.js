@@ -27,5 +27,14 @@ for(const q of ['Apa warna sampul laporan tesis?','Berapa ukuran huruf naskah te
   for(const a of answers) assert.ok(data[a.id].t.includes(a.t)&&a.p===data[a.id].p);
  }
 }
+for(const [question,pattern] of [
+ ['Berapa menit sebelum seminar mahasiswa wajib hadir?',/hadir.*sebelum/i],
+ ['Berapa waktu tanya jawab seminar dalam menit?',/tanya jawab/i],
+ ['Berapa durasi seminar secara keseluruhan?',/menjawab.*dalam waktu/i],
+ ['Berapa menit presentasi seminar proposal?',/presentasi dan demo/i]
+]){
+ const [answer]=run(question);
+ assert.match(answer.t,pattern);
+ assert.ok(data[answer.id].t.includes(answer.t));
+}
 console.log('Lulus uji pemisahan aspek, jalur, kelas, penolakan dan sumber.');
-
