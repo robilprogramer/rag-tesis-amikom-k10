@@ -28,10 +28,14 @@ function split(t){
 }
 function facts(q){
  const t=norm(q).replace(/\bsemhas\b/g,'seminar hasil').replace(/\bsempro\b/g,'seminar proposal').replace(/\but\b/g,'ujian tesis');
- const dur=/menit|durasi.{0,18}(?:presentasi|ujian|seminar)|lama.{0,20}presentasi|waktu presentasi/.test(t);
+ const timing=/menit|durasi|berapa lama|alokasi waktu/.test(t);
+ const slot=timing&&/\b(?:hadir|kehadiran|datang|sebelum)\b/.test(t)?'hadir':
+   timing&&/tanya[ -]jawab|menjawab pertanyaan/.test(t)?'diskusi':
+   timing&&/seminar/.test(t)&&!/presentasi|demo|ujian|semhas/.test(t)?'total':'';
+ const dur=!slot&&/menit|durasi.{0,18}(?:presentasi|ujian|seminar)|lama.{0,20}presentasi|waktu presentasi/.test(t);
  const course=/sks|semester/.test(t);
  const focus=split(t);
- return {t,dur,course,focus:focus.length?focus:[t],r:route(t),kelas:/\bpjj\b/.test(t)?'PJJ':/\breguler\b/.test(t)?'Reguler':''};
+ return {t,slot,dur,course,focus:focus.length?focus:[t],r:route(t),kelas:/\bpjj\b/.test(t)?'PJJ':/\breguler\b/.test(t)?'Reguler':''};
 }
 function analyze(q,agent=true){
  const f=facts(q),orig=unique(words(q));
@@ -46,17 +50,18 @@ function analyze(q,agent=true){
  for(const part of parts){
   const sem=part.includes('seminar hasil'),uj=part.includes('ujian'),rp=part.includes('research publication');
   const aspect=sem?'Seminar hasil':uj?'Ujian tesis':rp?'Research Publication':f.course&&part.includes('tesis')?'Tesis':'';
-  const keys=unique(words(part+(agent&&f.dur?' waktu presentasi menit':'')+(agent&&f.course?' semester sks':'')+(agent&&f.kelas==='PJJ'?' pjj':'')));
+  const keys=unique(words(part+(agent&&f.slot?' '+({hadir:'hadir sebelum menit',diskusi:'tanya jawab menit',total:'seminar waktu menit'})[f.slot]:'')+(agent&&f.dur?' waktu presentasi menit':'')+(agent&&f.course?' semester sks':'')+(agent&&f.kelas==='PJJ'?' pjj':'')));
   const informative=keys.filter(k=>!['tesis','jalur','umum','pjj','reguler','buku','waktu','lama','maksimal','minimal','sistem'].includes(k));
   const seen=informative.filter(k=>df.has(k));
   const candidates=[];
   if(seen.length && seen.length>=informative.length*.47 && orig.some(k=>df.has(k)&&!['tesis','umum','jalur','pjj','reguler'].includes(k))){
    for(const {d,v} of (agent?initial:initial.slice(0,3))){
     if(agent&&uj&&f.r&&d.route&&d.route!==f.r)continue;
-    if(agent&&f.dur&&sem&&/ujian tesis jalur/.test(norm(d.title)))continue;
+    if(agent&&f.dur&&part.includes('seminar')&&!uj&&d.route)continue;
     if(agent&&uj&&f.r&&/syarat|berkas/.test(part)&&(!d.raw.includes('ujian tesis')||d.route!==f.r))continue;
     if(agent&&f.dur&&uj&&!/ujian tesis/.test(d.raw))continue;
     if(agent&&f.dur&&sem&&!d.raw.includes('seminar hasil'))continue;
+    if(agent&&f.dur&&part.includes('seminar proposal')&&!/presentasi dan demo/.test(d.raw))continue;
     const match=seen.filter(k=>d.freq.has(k)).length;
     if(!match||match<Math.min(2,seen.length))continue;
     const boost=agent?((f.r&&d.route===f.r?7:0)+(aspect&&norm(d.title).includes(norm(aspect))?15:0)):0;
@@ -64,6 +69,14 @@ function analyze(q,agent=true){
     for(const a of d.cuts){
      const common=keys.filter(k=>a.keys.has(k));
      if(!common.length||a.t.length>720||(!common.some(k=>seen.includes(k))&& !(/berkas/.test(part)&&a.low.includes('mengunggah'))))continue;
+     if(agent&&f.slot){
+      if(!/\d+\s*menit/.test(a.low))continue;
+      if(uj&&!a.low.includes('ujian'))continue;
+      if(!uj&&!part.includes('seminar')&&!/penguji|sidang/.test(part))continue;
+      if(f.slot==='hadir'&&!/hadir.*sebelum/.test(a.low))continue;
+      if(f.slot==='diskusi'&&!/tanya[ -]jawab/.test(a.low))continue;
+      if(f.slot==='total'&&!/seminar.*(?:dalam waktu|selama)/.test(a.low))continue;
+     }
      if(agent&&f.dur&&(!/\d[\d -]*\s*menit/.test(a.low)||!/\bpresentasi\b/.test(a.low)))continue;
      if(agent&&f.course&&f.kelas&&!/semester/.test(a.low))continue;
      if(agent&&f.course&&aspect==='Tesis'&&/research publication/.test(a.low))continue;
