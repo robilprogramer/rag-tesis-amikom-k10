@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Tanya Tesis — Panduan Amikom 2024</title>
+<link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="engine.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap top"><div class="logo"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 7Q12 5 20 11Q28 5 37 7V31Q28 29 20 35Q12 29 3 31Z M20 11V35 M8 14L15 16 M8 20L15 22 M25 16L32 14 M25 22L32 20"/></svg>Tanya Tesis</div><nav><a href="#metode">Cara kerja</a><a href="https://github.com/robilprogramer/rag-tesis-amikom-k10" target="_blank" rel="noopener">Kode ↗</a></nav></div></header>
+<main class="wrap">
+<div class="intro"><div class="eyebrow">NLP S2 INFORMATIKA PJJ &nbsp; / &nbsp; KELOMPOK 10</div>
+<h1>Cari aturan <em>tesis.</em></h1>
+<p>Telusuri <a href="https://drive.google.com/file/d/1JZ55pJPdlzK9puJBkRF8y84vAvVlooMW/view" target="_blank" rel="noopener">Buku Panduan Tesis Amikom 2024 ↗</a> dan periksa kutipan pada halaman aslinya.</p></div>
+<form id="form"><label for="q">Pertanyaan Anda</label><textarea id="q" rows="2" maxlength="500" required spellcheck="false" placeholder="Tanyakan jadwal, persyaratan, atau penulisan tesis…">Berapa durasi presentasi seminar hasil dan ujian tesis jalur umum?</textarea>
+<div class="controls"><div class="group"><select id="mode" aria-label="Metode pencarian"><option value="agent">Agen ekstraktif</option><option value="both">Bandingkan metode</option><option value="simple">Pencarian biasa</option></select><span>Proses lokal di browser</span></div><button type="submit">Cari jawaban &nbsp; →</button></div></form>
+<div class="examples"><span>Coba juga</span><button data-q="Saya mahasiswa PJJ. Semester berapa Research Publication dan mata kuliah Tesis?">Semester PJJ</button><button data-q="Berapa lama presentasi ujian tesis?">Pilihan jalur</button><button data-q="Berapa ukuran huruf naskah tesis?">Format naskah</button><button data-q="Kapan pendaftaran seminar proposal tesis?">Jadwal seminar</button></div>
+<noscript>Aktifkan JavaScript untuk melakukan pencarian.</noscript>
+<section id="results" aria-live="polite" aria-label="Hasil pencarian"></section>
+<div id="ai" hidden><button id="generate">Ringkas dengan Qwen lokal</button><span>Opsional. Unduhan awal sekitar 500 MB dari Hugging Face, perlu WebGPU.</span><p id="modelstatus" role="status"></p></div>
+<section class="lab"><div><div class="eyebrow">INFERENSI V4 &nbsp; / &nbsp; GOOGLE COLAB</div><h2>Uji dengan Qwen3-8B</h2><p>Pilih GPU T4 di Colab, jalankan semua sel, lalu masukkan pertanyaan di formulir terakhir. Bandingkan jawaban dan sumber kedua sistem.</p></div><a class="cta" target="_blank" rel="noopener" href="https://colab.research.google.com/github/robilprogramer/rag-tesis-amikom-k10/blob/main/Inferensi.ipynb">Buka Colab ↗</a></section>
+<section id="metode"><h2>Cara kerja dan batasan</h2>
+<details><summary>Apa yang dilakukan agen di browser?</summary><p>Pencarian biasa mengurutkan potongan berdasarkan kecocokan kata dengan BM25. Agen juga memisahkan aspek pertanyaan, menjaga konteks jalur dan kelas, lalu memilih kutipan paling sesuai. Jika jalur ujian belum jelas, pilih jalur untuk mengulang pencarian. Coba ubah PJJ menjadi reguler dan bandingkan hasilnya.</p><p>Indeks publik memuat 90 potongan materi dari halaman PDF 9–61. Kutipan dapat terpotong atau kurang relevan. Periksa konteks sebelum menggunakan jawaban. Data direktori dan identitas kelompok tidak disertakan.</p></details>
+<details><summary>Bagaimana dengan nilai leaderboard?</summary><p>Nilai berasal dari v4 di GPU T4 dengan 98 potongan, TF-IDF, multilingual E5 dan Qwen3-8B 4 bit. Penilai otomatis membandingkan 20 soal yang juga dipakai selama pengembangan. Hasil ini hanya berlaku untuk pengujian tersebut.</p>
+<table><thead><tr><th>Ukuran</th><th>RAG biasa</th><th>Agentic RAG</th></tr></thead><tbody>
+<tr><td>Recall@3</td><td>0,95</td><td>1,00</td></tr><tr><td>MRR</td><td>0,89</td><td>0,98</td></tr><tr><td>Ketepatan</td><td>16/20</td><td>19/20</td></tr><tr><td>Faithfulness</td><td>16/20</td><td>17/20</td></tr><tr><td>Tanya balik</td><td>0</td><td>0</td></tr><tr><td>Panggilan per soal</td><td>1,00</td><td>5,05</td></tr><tr><td>Detik per soal</td><td>3,9</td><td>7,9</td></tr></tbody></table></details>
+<details><summary>Apakah pertanyaan saya dikirim ke server?</summary><p>Pencarian berlangsung di perangkat Anda. Ringkasan opsional mengunduh Transformers.js dari jsDelivr dan model Qwen2.5-0.5B-Instruct dari Hugging Face. Ringkasan dapat keliru. Halaman ini tidak meminta token dan tidak menyimpan riwayat. Colab menjalankan pertanyaan yang Anda masukkan di sana pada runtime Google.</p></details></section>
+<footer>Proyek mahasiswa Kelompok 10. Rujuk panduan resmi untuk keputusan akademik.</footer></main></body></html>
